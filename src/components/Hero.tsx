@@ -169,41 +169,36 @@ export function Hero() {
           </Link>
         </Tile>
 
-        {/* Rules */}
-        <Tile i={3} className="h-[200px] md:col-span-2 xl:h-auto">
+        {/* About the club: blank lines in the CMS text start a new paragraph, the last one is the tagline */}
+        <Tile i={3} className="md:col-span-2 xl:row-span-2 xl:h-auto">
           <div className="relative h-full -skew-x-6 bg-ink/80 shadow-[inset_0_0_0_2px_rgba(255,255,255,.2)] xl:skew-x-0">
-            <div className={`${TILE_INNER} flex flex-col justify-between px-[26px] py-[18px]`}>
+            <div className="flex h-full skew-x-6 flex-col gap-3 px-[26px] py-[18px] xl:absolute xl:inset-0 xl:justify-between xl:gap-2">
               <div className="text-base font-bold tracking-[.12em] text-cyan uppercase">O nama</div>
-              <p className="text-[22px] leading-[1.1] font-semibold md:text-[26px]">
-                {SETTINGS.rules}
-              </p>
+              <div className="space-y-3 xl:space-y-2">
+                {SETTINGS.rules.split(/\n\s*\n/).map((para, i, all) =>
+                  i === all.length - 1 && all.length > 1 ? (
+                    <p key={i} className="text-xl leading-tight font-extrabold uppercase italic xl:text-lg">
+                      {para}
+                    </p>
+                  ) : (
+                    <p key={i} className="text-[17px] leading-snug font-medium text-soft xl:text-base xl:leading-[1.42]">
+                      {para}
+                    </p>
+                  ),
+                )}
+              </div>
             </div>
           </div>
         </Tile>
 
         {/* Shop */}
-        <Tile i={4} className="h-[170px] xl:h-auto">
+        <Tile i={4} className="h-[170px] md:col-span-2 xl:col-span-1 xl:col-start-1 xl:row-start-3 xl:h-auto">
           <Link to="/shop" className={`${TILE} bg-cyan text-ink`}>
             <div className={`${TILE_INNER} flex items-end justify-between px-[30px] py-[18px]`}>
               <span className="text-[40px] leading-[.9] font-extrabold uppercase italic">Shop</span>
               <span className="text-lg font-bold">{PRODUCTS.length} artikla</span>
             </div>
           </Link>
-        </Tile>
-
-        {/* Location */}
-        <Tile i={5} className="h-[170px] xl:col-span-2 xl:h-auto">
-          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className={`${TILE} group bg-white text-ink`}>
-            <div className={`${TILE_INNER} flex items-center justify-between gap-5 px-[30px] py-[18px]`}>
-              <div>
-                <div className="text-base font-bold tracking-[.12em] text-pink-deep uppercase">Lokacija</div>
-                <div className="text-[30px] leading-none font-extrabold uppercase italic md:text-4xl">Instagram, 2h prije</div>
-              </div>
-              <span className="flex-none bg-ink px-[18px] py-3 text-lg font-bold text-white transition-colors group-hover:bg-pink">
-                Zaprati
-              </span>
-            </div>
-          </a>
         </Tile>
       </div>
 
