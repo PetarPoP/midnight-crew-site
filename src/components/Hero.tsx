@@ -169,24 +169,28 @@ export function Hero() {
           </Link>
         </Tile>
 
-        {/* About the club: blank lines in the CMS text start a new paragraph, the last one is the tagline */}
+        {/* About the club: blank lines in the CMS text start a new paragraph, the last one is the tagline.
+            Phones get a straight card (a tall slanted one leaves the text off its edges); at xl the card
+            slants with the grid and two shaped floats make the lines follow the slanted sides. */}
         <Tile i={3} className="md:col-span-2 xl:row-span-2 xl:h-auto">
-          <div className="relative h-full -skew-x-6 bg-ink/80 shadow-[inset_0_0_0_2px_rgba(255,255,255,.2)] xl:skew-x-0">
-            <div className="flex h-full skew-x-6 flex-col gap-3 px-[26px] py-[18px] xl:absolute xl:inset-0 xl:justify-between xl:gap-2">
-              <div className="text-base font-bold tracking-[.12em] text-cyan uppercase">O nama</div>
-              <div className="space-y-3 xl:space-y-2">
-                {SETTINGS.rules.split(/\n\s*\n/).map((para, i, all) =>
-                  i === all.length - 1 && all.length > 1 ? (
-                    <p key={i} className="text-xl leading-tight font-extrabold uppercase italic xl:text-lg">
-                      {para}
-                    </p>
-                  ) : (
-                    <p key={i} className="text-[17px] leading-snug font-medium text-soft xl:text-base xl:leading-[1.42]">
-                      {para}
-                    </p>
-                  ),
-                )}
+          <div className="relative h-full bg-ink/80 shadow-[inset_0_0_0_2px_rgba(255,255,255,.2)]">
+            <div className="px-6 py-6 md:px-8 xl:absolute xl:inset-0 xl:skew-x-6 xl:px-[26px] xl:py-[18px]">
+              <span aria-hidden="true" className="hidden h-full w-[33px] float-left [shape-outside:polygon(0_0,100%_0,0_100%)] xl:block" />
+              <span aria-hidden="true" className="hidden h-full w-[33px] float-right [shape-outside:polygon(100%_0,100%_100%,0_100%)] xl:block" />
+              <div className="inline-block -skew-x-12 bg-cyan px-2.5 py-0.5 text-sm font-extrabold tracking-[.12em] text-ink uppercase">
+                <span className="inline-block skew-x-12">O nama</span>
               </div>
+              {SETTINGS.rules.split(/\n\s*\n/).map((para, i, all) =>
+                i === all.length - 1 && all.length > 1 ? (
+                  <p key={i} className="mt-5 border-l-4 border-pink pl-3 text-xl leading-tight font-extrabold uppercase italic xl:mt-4 xl:text-lg">
+                    {para}
+                  </p>
+                ) : (
+                  <p key={i} className="mt-4 text-[17px] leading-relaxed font-medium text-soft xl:mt-3 xl:text-[15.5px] xl:leading-[1.6]">
+                    {para}
+                  </p>
+                ),
+              )}
             </div>
           </div>
         </Tile>
