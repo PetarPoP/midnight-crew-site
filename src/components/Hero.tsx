@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { INSTAGRAM_URL, PRODUCTS, SETTINGS, TOTAL_KM, formatKm, upcomingEvents } from '~/lib/data'
 import { useCountdown } from '~/lib/useCountdown'
 import { Header } from './Header'
@@ -22,6 +22,44 @@ function Tile({ i, className = '', children }: { i: number; className?: string; 
 }
 
 const TILE = 'fh-hover block h-full -skew-x-6 xl:skew-x-0'
+
+/** tan(6°): how far a -skew-x-6 tile edge leans per pixel of height. */
+const SLANT = Math.tan((6 * Math.PI) / 180)
+
+/**
+ * Text block for a slanted tile whose lines follow the slanted sides. It is unskewed
+ * around its centre, so its edges sit inside the tile at the top and outside it at
+ * the bottom. Two floats shaped as triangles (full block height) push each line in
+ * by the lean at its height, and the side padding takes off what the floats add, so
+ * every line keeps the same gap to the slanted edge.
+ */
+function SlantText({ className, gap = 26, children }: { className: string; gap?: number; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null)
+  const [size, setSize] = useState({ h: 0, top: 0 })
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!el) return
+    const measure = () => {
+      const h = el.clientHeight
+      const top = parseFloat(getComputedStyle(el).paddingTop)
+      setSize((old) => (Math.abs(old.h - h) > 1 || old.top !== top ? { h, top } : old))
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const fh = Math.max(0, size.h - size.top)
+  const float = { height: fh, width: fh * SLANT }
+  const side = size.h ? Math.max(0, gap - (size.h / 2) * SLANT) : gap
+  return (
+    <div ref={box} className={className} style={{ paddingLeft: side, paddingRight: side }}>
+      <span aria-hidden="true" className="float-left [shape-outside:polygon(0_0,100%_0,0_100%)]" style={float} />
+      <span aria-hidden="true" className="float-right [shape-outside:polygon(100%_0,100%_100%,0_100%)]" style={float} />
+      {children}
+    </div>
+  )
+}
 const TILE_INNER = 'absolute inset-0 skew-x-6'
 
 /**
@@ -169,14 +207,10 @@ export function Hero() {
           </Link>
         </Tile>
 
-        {/* About the club: blank lines in the CMS text start a new paragraph, the last one is the tagline.
-            Phones get a straight card (a tall slanted one leaves the text off its edges); at xl the card
-            slants with the grid and two shaped floats make the lines follow the slanted sides. */}
+        {/* About the club: blank lines in the CMS text start a new paragraph, the last one is the tagline */}
         <Tile i={3} className="md:col-span-2 xl:row-span-2 xl:h-auto">
-          <div className="relative h-full bg-ink/80 shadow-[inset_0_0_0_2px_rgba(255,255,255,.2)]">
-            <div className="px-6 py-6 md:px-8 xl:absolute xl:inset-0 xl:skew-x-6 xl:px-[26px] xl:py-[18px]">
-              <span aria-hidden="true" className="hidden h-full w-[33px] float-left [shape-outside:polygon(0_0,100%_0,0_100%)] xl:block" />
-              <span aria-hidden="true" className="hidden h-full w-[33px] float-right [shape-outside:polygon(100%_0,100%_100%,0_100%)] xl:block" />
+          <div className="relative h-full -skew-x-6 bg-ink/80 shadow-[inset_0_0_0_2px_rgba(255,255,255,.2)] xl:skew-x-0">
+            <SlantText className="skew-x-6 py-6 xl:absolute xl:inset-0 xl:py-[18px]">
               <div className="inline-block -skew-x-12 bg-cyan px-2.5 py-0.5 text-sm font-extrabold tracking-[.12em] text-ink uppercase">
                 <span className="inline-block skew-x-12">O nama</span>
               </div>
@@ -191,7 +225,7 @@ export function Hero() {
                   </p>
                 ),
               )}
-            </div>
+            </SlantText>
           </div>
         </Tile>
 
