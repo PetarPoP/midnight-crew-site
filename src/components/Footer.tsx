@@ -2,7 +2,7 @@ import { Place } from './ui'
 import { ArrowRight, ArrowUp, Diamond } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
-import { EVENTS, INSTAGRAM_URL, SETTINGS, TOTAL_KM, TOWNS, formatKm, upcomingEvents } from '~/lib/data'
+import { INSTAGRAM_URL, SETTINGS, TOTAL_KM, TOWNS, formatKm, upcomingEvents } from '~/lib/data'
 import { GarageLink } from './GarageDoor'
 
 const CREDITS = [
@@ -53,13 +53,9 @@ export function Footer() {
               <span className="text-pink">Crew</span>
             </div>
           </div>
-          <p className="mt-5 max-w-sm text-lg leading-snug font-medium text-soft">
-            Car meet ekipa iz Livna. Kad grad zaspe, mi palimo motore.
-          </p>
           <dl className="mt-6 flex gap-8">
             <Stat label="Km prijeđeno" value={formatKm(TOTAL_KM)} />
             <Stat label="Gradova" value={String(TOWNS)} />
-            <Stat label="Meetova" value={`${EVENTS.length}+`} />
           </dl>
         </div>
 
