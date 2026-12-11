@@ -20,6 +20,9 @@ export function Modal({
   footer: ReactNode;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  // Callers pass inline arrows; keep the latest one without re-running the effect (that would steal focus).
+  const close = useRef(onClose);
+  close.current = onClose;
 
   useEffect(() => {
     const prevFocus = document.activeElement as HTMLElement | null;
@@ -31,7 +34,7 @@ export function Modal({
     html.style.overflow = "hidden";
     html.style.paddingRight = gap ? `${gap}px` : "";
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") close.current();
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -40,7 +43,7 @@ export function Modal({
       html.style.paddingRight = "";
       prevFocus?.focus({ preventScroll: true });
     };
-  }, [onClose]);
+  }, []);
 
   return (
     <div
@@ -95,8 +98,9 @@ export function ShareButton({
       try {
         await navigator.share({ title, url });
         return;
-      } catch {
-        // cancelled: fall through to copying
+      } catch (err) {
+        // The person closed the share sheet: do nothing. Any other failure falls through to copying.
+        if ((err as Error).name === "AbortError") return;
       }
     }
     try {

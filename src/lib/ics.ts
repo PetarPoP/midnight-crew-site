@@ -1,35 +1,25 @@
 import { EVENTS, SITE_URL, type CrewEvent } from './data'
-
-const TZ = 'Europe/Sarajevo'
-
-/** Offset of Europe/Sarajevo from UTC (ms) at a given instant. */
-function offsetMs(utc: number) {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: TZ, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
-  }).formatToParts(new Date(utc))
-  const g = (t: string) => +parts.find((p) => p.type === t)!.value
-  return Date.UTC(g('year'), g('month') - 1, g('day'), g('hour'), g('minute'), g('second')) - utc
-}
-
-/** "2026-10-17T22:00" (local, Sarajevo) -> UTC epoch ms. */
-export function localToUtc(iso: string) {
-  const [d, t] = iso.split('T')
-  const [y, mo, da] = d.split('-').map(Number)
-  const [h, mi] = t.split(':').map(Number)
-  const guess = Date.UTC(y, mo - 1, da, h, mi)
-  return guess - offsetMs(guess - offsetMs(guess))
-}
+import { localToUtc } from './time'
 
 const stamp = (ms: number) => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
-const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n')
+const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n')
+const utf8 = new TextEncoder()
+/** Folds a content line at 75 octets (RFC 5545), never splitting a character. */
 function fold(line: string) {
   const out: string[] = []
-  let rest = line
-  while (rest.length > 73) {
-    out.push(rest.slice(0, 73))
-    rest = ' ' + rest.slice(73)
+  let cur = ''
+  let bytes = 0
+  for (const ch of line) {
+    const n = utf8.encode(ch).length
+    if (bytes + n > 75) {
+      out.push(cur)
+      cur = ' '
+      bytes = 1
+    }
+    cur += ch
+    bytes += n
   }
-  out.push(rest)
+  out.push(cur)
   return out.join('\r\n')
 }
 
@@ -39,7 +29,7 @@ function vevent(e: CrewEvent) {
   return [
     'BEGIN:VEVENT',
     `UID:${e.id}@midnight-crew`,
-    `DTSTAMP:${stamp(start)}`,
+    `DTSTAMP:${stamp(Date.now())}`,
     `DTSTART:${stamp(start)}`,
     `DTEND:${stamp(start + 3 * 3600e3)}`,
     `SUMMARY:${esc(`${e.title} · Midnight Crew`)}`,

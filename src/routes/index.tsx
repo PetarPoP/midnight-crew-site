@@ -12,13 +12,15 @@ export const Route = createFileRoute('/')({
 
 function Home() {
   return (
-    <main className="overflow-x-clip bg-ink">
-      <Hero />
-      <MapSection />
-      <GarageStrip />
-      <EventsSection />
-      <ShopSection />
+    <div className="overflow-x-clip bg-ink">
+      <main>
+        <Hero />
+        <MapSection />
+        <GarageStrip />
+        <EventsSection />
+        <ShopSection />
+      </main>
       <Footer />
-    </main>
+    </div>
   )
 }

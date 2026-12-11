@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom'
 import { useState, type ReactNode } from 'react'
 import { Modal } from '../overlay/Modal'
 import { PadPrompt } from '../ui'
@@ -26,9 +27,10 @@ export function CheckoutModal({ onClose }: { onClose: () => void }) {
     ev.preventDefault()
     const input: OrderInput = { ...f, items: lines.map((l) => ({ id: l.productId, size: l.size, qty: l.qty })) }
     const errs = validateOrder(input)
-    setErrors(errs)
+    const form = ev.currentTarget
+    flushSync(() => setErrors(errs))
     if (Object.keys(errs).length) {
-      document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+      form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
       return
     }
     setBusy(true)

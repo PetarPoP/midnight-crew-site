@@ -1,4 +1,5 @@
 import { routeTo } from './routes'
+import { localToUtc } from './time'
 
 export type Kind = 'nas' | 'idemo' | 'bili'
 
@@ -78,7 +79,7 @@ export const eventById = (id: string) => EVENTS.find((e) => e.id === id)
 
 /** Events that haven't finished yet (kept for 6 hours after they start). */
 export function upcomingEvents(now = Date.now()) {
-  const list = EVENTS.filter((e) => new Date(e.iso).getTime() + 6 * 3600e3 > now)
+  const list = EVENTS.filter((e) => localToUtc(e.iso) + 6 * 3600e3 > now)
   return list.length ? list : EVENTS.slice(-1)
 }
 
@@ -125,11 +126,19 @@ export const PLACES = PLACE_DATA.map((p) => {
 })
 /** Number of different towns we went to. */
 export const TOWNS = new Set(PLACES.map((p) => p.town.toLowerCase())).size
-export type PlaceWithKm = (typeof PLACES)[number]
 
 export const MAX_KM = Math.max(...PLACES.map((p) => p.km))
 /** Every destination driven there and back. */
 export const TOTAL_KM = PLACES.reduce((a, p) => a + p.km * 2, 0)
+
+/** Croatian plural: plural(1, 'artikal', 'artikla', 'artikala'). */
+export function plural(n: number, one: string, few: string, many: string) {
+  const d = n % 10
+  const dd = n % 100
+  if (d === 1 && dd !== 11) return one
+  if (d >= 2 && d <= 4 && (dd < 12 || dd > 14)) return few
+  return many
+}
 
 export const formatKm = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 
@@ -198,7 +207,7 @@ export const GARAGE: Car[] = byFile(import.meta.glob<{ default: CarFile }>('../c
   }))
 
 /** Crew level: grows with distance, meets, crew size and places visited. */
-export const CREW_XP_PARTS = [
+const CREW_XP_PARTS = [
   { key: 'km', label: 'Prijeđeni km', unit: 'km', value: () => TOTAL_KM, perUnit: 0.5 },
   { key: 'meets', label: 'Meetovi', unit: '', value: () => EVENTS.length, perUnit: 40 },
   { key: 'crew', label: 'Članovi ekipe', unit: '', value: () => GARAGE.length, perUnit: 120 },

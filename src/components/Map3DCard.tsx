@@ -34,11 +34,13 @@ export function Map3DCard({ event: e }: { event: CrewEvent }) {
     let map: import('maplibre-gl').Map | undefined
     let raf = 0
     let visible = false
+    let started = false
     let cancelled = false
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 
     const spin = () => {
-      if (map && visible && !reduce) map.setBearing((map.getBearing() + 0.04) % 360)
+      if (!map || !visible || reduce) return void (raf = 0)
+      map.setBearing((map.getBearing() + 0.04) % 360)
       raf = requestAnimationFrame(spin)
     }
 
@@ -75,13 +77,19 @@ export function Map3DCard({ event: e }: { event: CrewEvent }) {
         if (dest) new maplibregl.Marker({ element: pin('#ff18a0', '') }).setLngLat([dest.lon, dest.lat]).addTo(m)
         setReady(true)
       })
-      raf = requestAnimationFrame(spin)
+      if (!raf) raf = requestAnimationFrame(spin)
     }
 
     // Only load the map once the card is on screen; only orbit while it is.
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
-      if (visible && !map) start().catch(() => {})
+      if (!visible) return
+      if (!started) {
+        started = true
+        start().catch(() => {
+          started = false
+        })
+      } else if (map && !raf) raf = requestAnimationFrame(spin)
     })
     io.observe(el)
     return () => {

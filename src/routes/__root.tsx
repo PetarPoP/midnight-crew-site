@@ -90,7 +90,7 @@ function RootComponent() {
 
 function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="hr">
+    <html lang="hr" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>

@@ -1,10 +1,11 @@
 import { createServerFn } from '@tanstack/react-start'
 import { orderTotal, normalizePhone, validateOrder, type OrderInput } from './checkout'
 import { productById } from './data'
+import { clip } from './server/notify'
 
-const s = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
-
-function clean(d: OrderInput): OrderInput {
+function clean(raw: unknown): OrderInput {
+  const d = (raw ?? {}) as Partial<OrderInput>
+  const s = clip
   return {
     firstName: s(d.firstName, 40), lastName: s(d.lastName, 40), phone: s(d.phone, 24), street: s(d.street, 80), city: s(d.city, 50),
     postal: s(d.postal, 8), country: s(d.country, 3), note: s(d.note, 300), website: s(d.website, 50),
@@ -12,7 +13,7 @@ function clean(d: OrderInput): OrderInput {
   }
 }
 
-export const placeOrder = createServerFn({ method: 'POST' }).validator((d: OrderInput) => clean(d)).handler(async ({ data }) => {
+export const placeOrder = createServerFn({ method: 'POST' }).validator(clean).handler(async ({ data }) => {
   if (data.website) return { id: 0 } // honeypot: pretend it worked
   const errors = validateOrder(data)
   if (Object.keys(errors).length) return { errors }
@@ -35,13 +36,7 @@ export const placeOrder = createServerFn({ method: 'POST' }).validator((d: Order
   const id = r.meta.last_row_id
 
   const text = `🛒 Nova narudžba #${id}\n${data.firstName} ${data.lastName}, ${phone}\n${data.street}, ${data.postal} ${data.city}\n${items.map((i) => `${i.qty}× ${i.name}${i.size ? ` (${i.size})` : ''}`).join(', ')}\nUkupno ${total} KM (pouzećem)${data.note ? `\nNapomena: ${data.note}` : ''}`
-  const post = (url: string, body: unknown) =>
-    fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(4000) }).catch(() => {})
-  await Promise.all([
-    env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID
-      ? post(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, { chat_id: env.TELEGRAM_CHAT_ID, text })
-      : undefined,
-    env.NOTIFY_WEBHOOK ? post(env.NOTIFY_WEBHOOK, { content: text, text }) : undefined,
-  ])
+  const { notify } = await import('./server/notify')
+  await notify(env, text)
   return { id }
 })

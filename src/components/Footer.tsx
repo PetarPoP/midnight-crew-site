@@ -163,9 +163,9 @@ export function Footer() {
 
 function ColTitle({ children }: { children: ReactNode }) {
   return (
-    <h3 className="mb-4 flex items-center gap-3 font-mono text-sm tracking-[.2em] text-muted uppercase">
+    <p className="mb-4 flex items-center gap-3 font-mono text-sm tracking-[.2em] text-muted uppercase">
       {children}
-    </h3>
+    </p>
   )
 }
 

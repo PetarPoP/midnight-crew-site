@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { localToUtc } from './time'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -17,7 +18,7 @@ export function useCountdown(iso: string) {
 
   if (now === null) return { d: '--', h: '--', m: '--', s: '--' }
 
-  const total = Math.max(0, Math.floor((new Date(iso).getTime() - now) / 1000))
+  const total = Math.max(0, Math.floor((localToUtc(iso) - now) / 1000))
   return {
     d: pad(Math.floor(total / 86400)),
     h: pad(Math.floor((total % 86400) / 3600)),

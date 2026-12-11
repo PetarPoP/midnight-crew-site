@@ -67,7 +67,7 @@ function Going({ id }: { id: string }) {
   if (!count) return null
   return (
     <span className="mt-1 block text-sm font-bold tracking-[.08em] text-lime uppercase">
-      {going ? 'Ti i još ' + (count - 1) : count} {going ? '' : count === 1 ? 'dolazi' : 'dolaze'}
+      {going ? (count === 1 ? 'Ti dolaziš' : `Ti i još ${count - 1} dolazite`) : `${count} ${count === 1 ? 'dolazi' : 'dolaze'}`}
     </span>
   )
 }

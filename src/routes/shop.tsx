@@ -7,7 +7,7 @@ import { Footer } from '~/components/Footer'
 import { ProductPhoto } from '~/components/ProductPhoto'
 import { PadPrompt } from '~/components/ui'
 import { CheckoutModal } from '~/components/shop/CheckoutModal'
-import { PRODUCTS, SHOP_FILTERS, type Product, type ShopFilter } from '~/lib/data'
+import { PRODUCTS, SHOP_FILTERS, plural, type Product, type ShopFilter } from '~/lib/data'
 import { useOverlay } from '~/lib/overlay'
 import { useCart } from '~/lib/cart'
 import { Picture } from '~/components/Picture'
@@ -31,71 +31,73 @@ function ShopPage() {
   const { openProduct } = useOverlay()
 
   return (
-    <main className="min-h-screen overflow-x-clip bg-ink">
-      <div className="relative">
-        {/* Dim strip of the hero photo behind the header */}
-        <div className="absolute inset-0 overflow-hidden">
-          <Picture src="/images/hero-bg.jpg" sizes="100vw" alt="" className="size-full object-cover object-[50%_65%] opacity-35" />
-          <div className="absolute inset-0 bg-gradient-to-b from-ink/30 to-ink" />
-        </div>
-        <Header />
-        <div className="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-3 px-5 pt-8 pb-8 md:px-(--gutter) md:pt-14">
-          <div>
-            <div data-reveal="left" className="text-base font-bold tracking-[.12em] text-lime">
-              MERCH EKIPE · {PRODUCTS.length} ARTIKLA
-            </div>
-            <h1 data-reveal="left" style={{ '--i': 1 } as CSSProperties} className="text-[72px] leading-[.85] font-extrabold uppercase italic md:text-[120px]">
-              Shop
-            </h1>
+    <div className="min-h-screen overflow-x-clip bg-ink">
+      <main>
+        <div className="relative">
+          {/* Dim strip of the hero photo behind the header */}
+          <div className="absolute inset-0 overflow-hidden">
+            <Picture src="/images/hero-bg.jpg" sizes="100vw" alt="" className="size-full object-cover object-[50%_65%] opacity-35" />
+            <div className="absolute inset-0 bg-gradient-to-b from-ink/30 to-ink" />
           </div>
-          <p data-reveal="right" className="max-w-[420px] text-lg font-semibold text-soft md:text-xl">
-            Naručiš ovdje, a plaćaš pouzećem kad paket stigne. Dostava u cijeloj BiH.
-          </p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 px-5 pb-16 md:px-(--gutter) xl:grid-cols-[minmax(0,1fr)_380px]">
-        <ul className="order-2 grid h-fit grid-cols-1 gap-4 md:grid-cols-2 xl:order-none">
-          {products.map((p, i) => (
-            <li key={p.id} data-reveal="" style={{ '--i': i } as CSSProperties}>
-              <ProductCard product={p} onOpen={() => openProduct(p.id)} />
-            </li>
-          ))}
-        </ul>
-
-        {/* Cart and filters stay in view while scrolling */}
-        <div className="order-1 flex h-fit flex-col gap-4 xl:sticky xl:top-6 xl:order-none">
-          <CartPanel />
-          <div data-reveal="right" style={{ '--i': 1 } as CSSProperties} className="bg-panel px-6 py-5">
-            <div className="mb-3 text-sm font-bold tracking-[.12em] text-muted">KATEGORIJE</div>
-            <div className="flex flex-wrap gap-2 text-lg font-extrabold uppercase italic md:text-xl" role="group" aria-label="Kategorije">
-              {SHOP_FILTERS.map((f) => (
-                <button
-                  key={f.key}
-                  type="button"
-                  onClick={() => setFilter(f.key)}
-                  aria-pressed={f.key === filter}
-                  className={`fh-wipe cursor-pointer px-4 py-2 uppercase italic ${f.key === filter ? '' : 'text-[#8e909b]'}`}
-                >
-                  <span aria-hidden="true" className="absolute inset-0 -z-20 -skew-x-[14deg] bg-panel-2" />
-                  {f.label}
-                  <span className="ml-1.5 text-base opacity-60">
-                    {f.key === 'sve' ? PRODUCTS.length : PRODUCTS.filter((p) => p.category === f.key).length}
-                  </span>
-                </button>
-              ))}
+          <Header />
+          <div className="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-3 px-5 pt-8 pb-8 md:px-(--gutter) md:pt-14">
+            <div>
+              <div data-reveal="left" className="text-base font-bold tracking-[.12em] text-lime">
+                MERCH EKIPE · {PRODUCTS.length} {plural(PRODUCTS.length, 'ARTIKAL', 'ARTIKLA', 'ARTIKALA')}
+              </div>
+              <h1 data-reveal="left" style={{ '--i': 1 } as CSSProperties} className="text-[72px] leading-[.85] font-extrabold uppercase italic md:text-[120px]">
+                Shop
+              </h1>
             </div>
+            <p data-reveal="right" className="max-w-[420px] text-lg font-semibold text-soft md:text-xl">
+              Naručiš ovdje, a plaćaš pouzećem kad paket stigne. Dostava u cijeloj BiH.
+            </p>
           </div>
         </div>
-      </div>
 
-      <div className="hidden justify-end gap-3 md:px-(--gutter) pb-10 text-xl font-bold uppercase md:flex">
-        <PadPrompt pad="b" onClick={() => navigate({ to: '/' })}>Natrag</PadPrompt>
-        <PadPrompt pad="x" href="#kosarica">Košarica</PadPrompt>
-      </div>
+        <div className="grid grid-cols-1 gap-6 px-5 pb-16 md:px-(--gutter) xl:grid-cols-[minmax(0,1fr)_380px]">
+          <ul className="order-2 grid h-fit grid-cols-1 gap-4 md:grid-cols-2 xl:order-none">
+            {products.map((p, i) => (
+              <li key={p.id} data-reveal="" style={{ '--i': i } as CSSProperties}>
+                <ProductCard product={p} onOpen={() => openProduct(p.id)} />
+              </li>
+            ))}
+          </ul>
 
+          {/* Cart and filters stay in view while scrolling */}
+          <div className="order-1 flex h-fit flex-col gap-4 xl:sticky xl:top-6 xl:order-none">
+            <CartPanel />
+            <div data-reveal="right" style={{ '--i': 1 } as CSSProperties} className="bg-panel px-6 py-5">
+              <div className="mb-3 text-sm font-bold tracking-[.12em] text-muted">KATEGORIJE</div>
+              <div className="flex flex-wrap gap-2 text-lg font-extrabold uppercase italic md:text-xl" role="group" aria-label="Kategorije">
+                {SHOP_FILTERS.map((f) => (
+                  <button
+                    key={f.key}
+                    type="button"
+                    onClick={() => setFilter(f.key)}
+                    aria-pressed={f.key === filter}
+                    className={`fh-wipe cursor-pointer px-4 py-2 uppercase italic ${f.key === filter ? '' : 'text-[#8e909b]'}`}
+                  >
+                    <span aria-hidden="true" className="absolute inset-0 -z-20 -skew-x-[14deg] bg-panel-2" />
+                    {f.label}
+                    <span className="ml-1.5 text-base opacity-60">
+                      {f.key === 'sve' ? PRODUCTS.length : PRODUCTS.filter((p) => p.category === f.key).length}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="hidden justify-end gap-3 md:px-(--gutter) pb-10 text-xl font-bold uppercase md:flex">
+          <PadPrompt pad="b" onClick={() => navigate({ to: '/' })}>Natrag</PadPrompt>
+          <PadPrompt pad="x" href="#kosarica">Košarica</PadPrompt>
+        </div>
+
+      </main>
       <Footer />
-    </main>
+    </div>
   )
 }
 

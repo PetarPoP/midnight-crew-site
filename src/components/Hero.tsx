@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { INSTAGRAM_URL, PRODUCTS, SETTINGS, TOTAL_KM, formatKm, upcomingEvents } from '~/lib/data'
+import { INSTAGRAM_URL, PRODUCTS, SETTINGS, TOTAL_KM, formatKm, plural, upcomingEvents } from '~/lib/data'
 import { useCountdown } from '~/lib/useCountdown'
 import { Header } from './Header'
 import { Map3DCard } from './Map3DCard'
@@ -140,6 +140,7 @@ export function Hero() {
       </div>
 
       <Header overlay />
+      <h1 className="sr-only">Midnight Crew: car meet ekipa iz Livna, noćni meetovi i cruise</h1>
 
       {/* Tile grid */}
       <div className="hero-fade relative z-[1] grid grid-cols-1 gap-3 px-7 pt-2 md:grid-cols-2 md:px-(--gutter) xl:absolute xl:top-(--top) xl:left-(--gutter) xl:-skew-x-6 xl:grid-cols-[380px_220px_220px] xl:grid-rows-[250px_170px_170px] xl:p-0">
@@ -234,7 +235,7 @@ export function Hero() {
           <Link to="/shop" className={`${TILE} bg-cyan text-ink`}>
             <div className={`${TILE_INNER} flex items-end justify-between px-[30px] py-[18px]`}>
               <span className="text-[40px] leading-[.9] font-extrabold uppercase italic">Shop</span>
-              <span className="text-lg font-bold">{PRODUCTS.length} artikla</span>
+              <span className="text-lg font-bold">{PRODUCTS.length} {plural(PRODUCTS.length, 'artikal', 'artikla', 'artikala')}</span>
             </div>
           </Link>
         </Tile>

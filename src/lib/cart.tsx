@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { PRODUCTS } from './data'
+import { productById } from './data'
+import { orderTotal } from './checkout'
 
 export type CartLine = { productId: string; size: string | null; qty: number }
 
@@ -18,6 +19,16 @@ const STORAGE_KEY = 'mc-cart'
 
 const sameLine = (l: CartLine, id: string, size: string | null) => l.productId === id && l.size === size
 
+/** Keeps only lines whose product (and size) still exists, so a product removed in the CMS can't break the shop. */
+function validLines(raw: unknown): CartLine[] {
+  if (!Array.isArray(raw)) return []
+  return raw.filter((l): l is CartLine => {
+    const p = l && typeof l.productId === 'string' ? productById(l.productId) : undefined
+    if (!p || !Number.isInteger(l.qty) || l.qty < 1) return false
+    return p.sizes.length ? p.sizes.includes(l.size) : l.size === null
+  })
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>([])
   const [loaded, setLoaded] = useState(false)
@@ -33,7 +44,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY)
-      if (raw) setLines(JSON.parse(raw))
+      if (raw) setLines(validLines(JSON.parse(raw)))
     } catch {}
     setLoaded(true)
   }, [])
@@ -64,7 +75,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<CartValue>(() => {
     const count = lines.reduce((a, l) => a + l.qty, 0)
-    const total = lines.reduce((a, l) => a + l.qty * (PRODUCTS.find((p) => p.id === l.productId)?.price ?? 0), 0)
+    const total = orderTotal(lines.map((l) => ({ id: l.productId, size: l.size, qty: l.qty })))
     return { lines, count, total, add, setQty, clear: () => setLines([]), lastAdded }
   }, [lines, add, setQty, lastAdded])
 

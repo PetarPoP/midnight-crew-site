@@ -85,8 +85,9 @@ function writeFolder(name, docs) {
   mkdirSync(dir, { recursive: true })
   const used = new Set()
   for (const { slug, doc } of docs) {
-    let id = slug || 'stavka'
-    for (let n = 2; used.has(id); n++) id = `${slug}-${n}`
+    const base = slug || 'stavka'
+    let id = base
+    for (let n = 2; used.has(id); n++) id = `${base}-${n}`
     used.add(id)
     writeFileSync(join(dir, `${id}.json`), json(doc))
   }

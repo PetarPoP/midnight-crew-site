@@ -46,74 +46,76 @@ function GaragePage() {
   }, [boxes, q, az])
 
   return (
-    <main className="min-h-screen overflow-x-clip bg-ink">
-      <Header />
+    <div className="min-h-screen overflow-x-clip bg-ink">
+      <main>
+        <Header />
 
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 px-5 pt-6 pb-7 md:px-(--gutter) md:pt-8">
-        <div data-reveal="left">
-          <Link to="/" className="font-mono text-sm tracking-[.08em] text-lime uppercase hover:underline md:text-base">
-            ← Natrag · {n} {n === 1 ? 'auto' : 'auta'} · Crew LVL {lvl.level}
-          </Link>
-          <h1 className="mt-1 text-[52px] leading-[.85] font-extrabold uppercase italic md:text-[72px]">{T.title}</h1>
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 px-5 pt-6 pb-7 md:px-(--gutter) md:pt-8">
+          <div data-reveal="left">
+            <Link to="/" className="font-mono text-sm tracking-[.08em] text-lime uppercase hover:underline md:text-base">
+              ← Natrag · {n} {n === 1 ? 'auto' : 'auta'} · Crew LVL {lvl.level}
+            </Link>
+            <h1 className="mt-1 text-[52px] leading-[.85] font-extrabold uppercase italic md:text-[72px]">{T.title}</h1>
+          </div>
+
+          <div data-reveal="right" className="flex w-full flex-wrap items-center gap-3 md:w-auto">
+            <label className="relative flex h-11 w-full items-center bg-panel md:h-9 md:w-[280px]">
+              <Search size={16} strokeWidth={2.5} aria-hidden="true" className="absolute left-3 text-muted" />
+              <span className="sr-only">Traži auto ili Instagram</span>
+              <input
+                type="search"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder={T.search_placeholder}
+                className="size-full bg-transparent pr-3 pl-9 font-mono text-base text-white outline-none placeholder:text-muted/70 focus-visible:shadow-[inset_0_-3px_0_var(--color-lime)] md:text-sm"
+              />
+            </label>
+            {[
+              { label: 'Sve', on: !az, onClick: () => setAz(false) },
+              { label: 'A–Z', on: az, onClick: () => setAz(true) },
+            ].map((c) => (
+              <button
+                key={c.label}
+                type="button"
+                aria-pressed={c.on}
+                onClick={c.onClick}
+                className={`h-11 -skew-x-[14deg] cursor-pointer px-4 text-lg font-extrabold uppercase italic transition-colors md:h-9 ${
+                  c.on ? 'bg-white text-ink' : 'bg-panel text-muted hover:text-white'
+                }`}
+              >
+                <span className="inline-block skew-x-[14deg]">{c.label}</span>
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div data-reveal="right" className="flex w-full flex-wrap items-center gap-3 md:w-auto">
-          <label className="relative flex h-11 w-full items-center bg-panel md:h-9 md:w-[280px]">
-            <Search size={16} strokeWidth={2.5} aria-hidden="true" className="absolute left-3 text-muted" />
-            <span className="sr-only">Traži auto ili Instagram</span>
-            <input
-              type="search"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder={T.search_placeholder}
-              className="size-full bg-transparent pr-3 pl-9 font-mono text-base text-white outline-none placeholder:text-muted/70 focus-visible:shadow-[inset_0_-3px_0_var(--color-lime)] md:text-sm"
-            />
-          </label>
-          {[
-            { label: 'Sve', on: !az, onClick: () => setAz(false) },
-            { label: 'A–Z', on: az, onClick: () => setAz(true) },
-          ].map((c) => (
-            <button
-              key={c.label}
-              type="button"
-              aria-pressed={c.on}
-              onClick={c.onClick}
-              className={`h-11 -skew-x-[14deg] cursor-pointer px-4 text-lg font-extrabold uppercase italic transition-colors md:h-9 ${
-                c.on ? 'bg-white text-ink' : 'bg-panel text-muted hover:text-white'
-              }`}
-            >
-              <span className="inline-block skew-x-[14deg]">{c.label}</span>
-            </button>
+        <div className="grid grid-cols-2 gap-[10px] px-5 pb-20 md:grid-cols-3 md:gap-[18px] md:px-(--gutter) xl:grid-cols-4">
+          {shown.map(({ car, no }, i) => (
+            <Box key={car.id} car={car} no={no} index={i} open={open === car.id} onOpen={() => setOpen(car.id)} />
           ))}
+
+          {shown.length === 0 && (
+            <div className="col-span-full py-10 text-center text-xl font-bold text-muted">{T.empty} '{q.trim()}'</div>
+          )}
+
+          {/* Join tile */}
+          <button
+            type="button"
+            onClick={() => setJoin(true)}
+            data-reveal=""
+            style={{ '--i': Math.min(shown.length, 8) } as CSSProperties}
+            className="group flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-2 border-2 border-dashed border-white/25 text-center transition-colors hover:border-lime hover:bg-white/5 focus-visible:border-lime focus-visible:outline-none"
+          >
+            <Plus size={30} strokeWidth={3} aria-hidden="true" className="text-lime transition-transform group-hover:rotate-90" />
+            <span className="text-xl font-extrabold uppercase italic md:text-2xl">{T.join_title}</span>
+            <span className="text-base font-bold text-muted group-hover:text-white">{T.join_text}</span>
+          </button>
         </div>
-      </div>
 
-      <div className="grid grid-cols-2 gap-[10px] px-5 pb-20 md:grid-cols-3 md:gap-[18px] md:px-(--gutter) xl:grid-cols-4">
-        {shown.map(({ car, no }, i) => (
-          <Box key={car.id} car={car} no={no} index={i} open={open === car.id} onOpen={() => setOpen(car.id)} />
-        ))}
-
-        {shown.length === 0 && (
-          <div className="col-span-full py-10 text-center text-xl font-bold text-muted">{T.empty} '{q.trim()}'</div>
-        )}
-
-        {/* Join tile */}
-        <button
-          type="button"
-          onClick={() => setJoin(true)}
-          data-reveal=""
-          style={{ '--i': Math.min(shown.length, 8) } as CSSProperties}
-          className="group flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-2 border-2 border-dashed border-white/25 text-center transition-colors hover:border-lime hover:bg-white/5 focus-visible:border-lime focus-visible:outline-none"
-        >
-          <Plus size={30} strokeWidth={3} aria-hidden="true" className="text-lime transition-transform group-hover:rotate-90" />
-          <span className="text-xl font-extrabold uppercase italic md:text-2xl">{T.join_title}</span>
-          <span className="text-base font-bold text-muted group-hover:text-white">{T.join_text}</span>
-        </button>
-      </div>
-
+      </main>
       <Footer />
       {join && createPortal(<JoinModal onClose={() => setJoin(false)} />, document.body)}
-    </main>
+    </div>
   )
 }
 
@@ -169,13 +171,19 @@ function Box({ car, no, index, open, onOpen }: { car: Car; no: number; index: nu
   if (!car.instagram) {
     return (
       <div
+        role="button"
         tabIndex={0}
         aria-label={label}
         data-reveal=""
         data-open={open || undefined}
         style={style}
-        className={cls}
+        className={`${cls} cursor-pointer`}
         onClick={onOpen}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter' && e.key !== ' ') return
+          e.preventDefault()
+          onOpen()
+        }}
       >
         {inner}
       </div>

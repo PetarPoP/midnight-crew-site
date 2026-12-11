@@ -29,25 +29,29 @@ export function GarageDoorProvider({ children }: { children: ReactNode }) {
   const enter = useCallback(
     async (to = '/garaza') => {
       if (busy.current) return
-      // Plays even with the OS "reduce motion" setting: Windows turns that on whenever its animation effects are off.
+      // Deliberately plays even with the OS "reduce motion" setting: Windows turns that on whenever its
+      // animation effects are off, and the crew wants the door everywhere.
       if (!GARAGE_PAGE.door_animation) {
         navigate({ href: to })
         return
       }
       busy.current = true
-      setPhase('down')
-      await wait(DOWN_MS)
-      setPhase('hold')
-      // Change page while the door is shut; keep it shut at least HOLD_MS.
-      await Promise.all([navigate({ href: to }), wait(HOLD_MS)])
-      const hash = to.split('#')[1]
-      const target = hash ? document.getElementById(hash) : null
-      if (target) target.scrollIntoView({ block: 'start' })
-      else window.scrollTo(0, 0)
-      setPhase('up')
-      await wait(UP_MS)
-      setPhase('idle')
-      busy.current = false
+      try {
+        setPhase('down')
+        await wait(DOWN_MS)
+        setPhase('hold')
+        // Change page while the door is shut; keep it shut at least HOLD_MS.
+        await Promise.all([navigate({ href: to }), wait(HOLD_MS)])
+        const hash = to.split('#')[1]
+        const target = hash ? document.getElementById(hash) : null
+        if (target) target.scrollIntoView({ block: 'start' })
+        else window.scrollTo(0, 0)
+        setPhase('up')
+        await wait(UP_MS)
+      } finally {
+        setPhase('idle')
+        busy.current = false
+      }
     },
     [navigate],
   )

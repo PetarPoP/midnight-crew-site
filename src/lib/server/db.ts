@@ -14,8 +14,18 @@ export async function getDb() {
       db.prepare(
         `CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL DEFAULT (datetime('now')), status TEXT NOT NULL DEFAULT 'nova', first_name TEXT NOT NULL, last_name TEXT NOT NULL, phone TEXT NOT NULL, street TEXT NOT NULL, city TEXT NOT NULL, postal TEXT NOT NULL, country TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', items TEXT NOT NULL, total INTEGER NOT NULL)`,
       ),
+      db.prepare(
+        `CREATE TABLE IF NOT EXISTS join_requests (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL DEFAULT (datetime('now')), ip_hash TEXT NOT NULL, name TEXT, instagram TEXT, car TEXT, message TEXT)`,
+      ),
     ])
-    .then(() => undefined)
+    .then(
+      () => undefined,
+      (err) => {
+        // Don't remember a failure: the next request tries again.
+        schemaReady = undefined
+        throw err
+      },
+    )
   await schemaReady
   return { db, env }
 }

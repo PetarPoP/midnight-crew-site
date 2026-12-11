@@ -1,7 +1,7 @@
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useCart } from '~/lib/cart'
-import { crewLevel } from '~/lib/data'
+import { crewLevel, plural } from '~/lib/data'
 import { isTyping } from '~/lib/useGameKeys'
 import { KeyHint } from './ui'
 import { useGarageDoor } from './GarageDoor'
@@ -73,7 +73,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  })
+  }, [])
 
   return (
     <>
@@ -154,7 +154,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
           className={`group flex -skew-x-[14deg] items-center gap-2.5 bg-black/45 px-4 text-xl font-bold transition-[color,background-color,padding] duration-300 hover:bg-white hover:text-ink ${
             compact ? 'py-1.5' : 'py-2.5'
           }`}
-          aria-label={`Košarica, ${count} artikala`}
+          aria-label={`Košarica, ${count} ${plural(count, 'artikal', 'artikla', 'artikala')}`}
         >
           <span className="text-lime group-hover:text-pink-deep">KOŠ</span>
           <span key={count} className="inline-block animate-[pad-press_.3s_ease-out]">
