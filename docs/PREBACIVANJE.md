@@ -123,4 +123,4 @@ Napravi ovo na **novoj** adresi, nakon seljenja, jer Google i Bing provjeravaju 
 1. Otvori https://www.bing.com/webmasters → **Import from Google Search Console**. Tako preuzme stranicu i sitemap, bez posebne provjere.
 2. Ako ne želiš uvoz, dodaj stranicu ručno: **Meta tag** → vrijednost upiši kao `PUBLIC_BING_SITE_VERIFICATION` → novi build → Verify. Zatim pod **Sitemaps** dodaj `<adresa>/sitemap.xml`.
 
-**Vlastita domena:** ako kasnije kupiš domenu (npr. `midnightcrew.ba`), dodaj je u Workeru pod Settings → Domains & Routes. Zatim promijeni `PUBLIC_SITE_URL` i dodaj domenu u Search Console kao novu stranicu.
+**Vlastita domena:** ako kasnije kupiš domenu (npr. `midnightcrew.ba`), dodaj je u Workeru pod Settings → Domains & Routes, a u postavkama domene uključi SSL/TLS → Edge Certificates → **Always Use HTTPS** (Worker preusmjerava samo stranice, ne i slike i druge statičke datoteke). Zatim promijeni `PUBLIC_SITE_URL` i dodaj domenu u Search Console kao novu stranicu.

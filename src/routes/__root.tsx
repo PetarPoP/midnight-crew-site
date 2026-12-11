@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-router'
+import { ArrowLeft } from 'lucide-react'
+import { HeadContent, Link, Outlet, Scripts, createRootRoute } from '@tanstack/react-router'
 import '@fontsource/barlow-condensed/500.css'
 import '@fontsource/barlow-condensed/600.css'
 import '@fontsource/barlow-condensed/700.css'
@@ -12,6 +13,7 @@ import { useGameKeys } from '~/lib/useGameKeys'
 import { RevealObserver } from '~/components/RevealObserver'
 import { CartToast } from '~/components/CartToast'
 import { GarageDoorProvider } from '~/components/GarageDoor'
+import { Header } from '~/components/Header'
 import { QuickViews } from '~/components/overlay/QuickViews'
 import { eventById, productById, splitPlace } from '~/lib/data'
 import { SITE_DESCRIPTION, SITE_NAME, ogMeta } from '~/lib/seo'
@@ -56,7 +58,22 @@ export const Route = createRootRoute({
     ],
   }),
   component: RootComponent,
+  notFoundComponent: NotFound,
 })
+
+function NotFound() {
+  return (
+    <main className="min-h-screen bg-ink">
+      <Header />
+      <div className="px-5 py-20 md:px-(--gutter)">
+        <h1 className="text-6xl font-extrabold uppercase italic">Nema te stranice</h1>
+        <Link to="/" className="fh-wipe mt-6 inline-flex items-center gap-2 px-3 py-1.5 text-xl font-extrabold uppercase italic">
+          <ArrowLeft size={20} strokeWidth={3} aria-hidden="true" /> Natrag na naslovnicu
+        </Link>
+      </div>
+    </main>
+  )
+}
 
 /** Link-preview tags; a shared event (?e=) or product (?p=) link previews that item. */
 function shareMeta(search: OverlaySearch) {

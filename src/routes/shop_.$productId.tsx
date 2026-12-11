@@ -24,6 +24,7 @@ export const Route = createFileRoute('/shop_/$productId')({
       description: `${p.blurb} Cijena ${p.price} KM, plaćanje pouzećem i dostava po cijeloj BiH.`,
       path: `/shop/${p.id}`,
       card: `product-${p.id}`,
+      og: false,
       ld: [
         productLd(p),
         breadcrumbLd([
@@ -35,7 +36,7 @@ export const Route = createFileRoute('/shop_/$productId')({
     })
     // The preview card says the price in its title.
     const og = ogMeta({ title: `${p.name} · ${p.price} KM · Midnight Crew`, description: p.blurb, card: `product-${p.id}`, path: `/shop/${p.id}`, type: 'product' })
-    return { ...head, meta: [...head.meta.filter((m) => !('property' in m) && !('name' in m && String(m.name).startsWith('twitter:'))), ...og] }
+    return { ...head, meta: [...head.meta, ...og] }
   },
   component: ProductPage,
   notFoundComponent: () => (

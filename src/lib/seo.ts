@@ -73,7 +73,7 @@ export function pageHead({
   path: string
   card: string
   ld?: Ld[]
-  /** False on the home page, where the root route picks the preview for ?e= / ?p= links. */
+  /** False where the caller sets its own preview (the home page's root route, product pages). */
   og?: boolean
 }) {
   return {

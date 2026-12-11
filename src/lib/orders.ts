@@ -5,11 +5,10 @@ import { clip } from './server/notify'
 
 function clean(raw: unknown): OrderInput {
   const d = (raw ?? {}) as Partial<OrderInput>
-  const s = clip
   return {
-    firstName: s(d.firstName, 40), lastName: s(d.lastName, 40), phone: s(d.phone, 24), street: s(d.street, 80), city: s(d.city, 50),
-    postal: s(d.postal, 8), country: s(d.country, 3), note: s(d.note, 300), website: s(d.website, 50),
-    items: Array.isArray(d.items) ? d.items.slice(0, 20).map((i) => ({ id: s(i?.id, 80), size: i?.size == null ? null : s(i.size, 10), qty: Number(i?.qty) })) : [],
+    firstName: clip(d.firstName, 40), lastName: clip(d.lastName, 40), phone: clip(d.phone, 24), street: clip(d.street, 80), city: clip(d.city, 50),
+    postal: clip(d.postal, 8), country: clip(d.country, 3), note: clip(d.note, 300), website: clip(d.website, 50),
+    items: Array.isArray(d.items) ? d.items.slice(0, 20).map((i) => ({ id: clip(i?.id, 80), size: i?.size == null ? null : clip(i.size, 10), qty: Number(i?.qty) })) : [],
   }
 }
 
