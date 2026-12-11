@@ -40,6 +40,8 @@ export const Route = createRootRoute({
       // Search Console and Bing Webmaster Tools ownership checks (build variables, see .env.example).
       ...(import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION ? [{ name: 'google-site-verification', content: import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION }] : []),
       ...(import.meta.env.PUBLIC_BING_SITE_VERIFICATION ? [{ name: 'msvalidate.01', content: import.meta.env.PUBLIC_BING_SITE_VERIFICATION }] : []),
+      // An unknown address renders the root's NotFound; later entries win over the defaults above.
+      ...(match._notFound ? [{ title: 'Stranica ne postoji · Midnight Crew' }, { name: 'robots', content: 'noindex' }] : []),
     ],
     links: [
       { rel: 'stylesheet', href: appCss },
