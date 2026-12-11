@@ -8,7 +8,7 @@ import { BuyBox } from '~/components/shop/BuyBox'
 import { PadPrompt } from '~/components/ui'
 import { PRODUCTS, productById } from '~/lib/data'
 import { useCart } from '~/lib/cart'
-import { ogMeta } from '~/lib/og'
+import { breadcrumbLd, ogMeta, pageHead, productLd } from '~/lib/seo'
 
 export const Route = createFileRoute('/shop_/$productId')({
   loader: ({ params }) => {
@@ -17,15 +17,26 @@ export const Route = createFileRoute('/shop_/$productId')({
     return product
   },
   // Link previews (Instagram, WhatsApp, Messenger...) show the product.
-  head: ({ loaderData: p }) => ({
-    meta: p
-      ? [
-          { title: `${p.name} · Shop · Midnight Crew` },
-          { name: 'description', content: p.blurb },
-          ...ogMeta({ title: `${p.name} · ${p.price} KM · Midnight Crew`, description: p.blurb, card: `product-${p.id}`, path: `/shop/${p.id}` }),
-        ]
-      : [],
-  }),
+  head: ({ loaderData: p }) => {
+    if (!p) return { meta: [{ title: 'Nema tog artikla · Midnight Crew shop' }, { name: 'robots', content: 'noindex' }] }
+    const head = pageHead({
+      title: `${p.name} · ${p.price} KM · Midnight Crew shop`,
+      description: `${p.blurb} Cijena ${p.price} KM, plaćanje pouzećem i dostava po cijeloj BiH.`,
+      path: `/shop/${p.id}`,
+      card: `product-${p.id}`,
+      ld: [
+        productLd(p),
+        breadcrumbLd([
+          { name: 'Naslovnica', path: '/' },
+          { name: 'Shop', path: '/shop' },
+          { name: p.name, path: `/shop/${p.id}` },
+        ]),
+      ],
+    })
+    // The preview card says the price in its title.
+    const og = ogMeta({ title: `${p.name} · ${p.price} KM · Midnight Crew`, description: p.blurb, card: `product-${p.id}`, path: `/shop/${p.id}`, type: 'product' })
+    return { ...head, meta: [...head.meta.filter((m) => !('property' in m) && !('name' in m && String(m.name).startsWith('twitter:'))), ...og] }
+  },
   component: ProductPage,
   notFoundComponent: () => (
     <main className="min-h-screen bg-ink">

@@ -5,7 +5,7 @@
 // If the CMS can't be reached or is still empty, the build carries on with the
 // content that is already in src/content. Set REQUIRE_CMS=1 to fail instead.
 //
-// Usage: node scripts/fetch-cms.mjs   (CMS_URL=http://localhost:3100 for a local CMS)
+// Usage: node scripts/fetch-cms.mjs   (CMS_URL=http://localhost:3100 for a local CMS; on Cloudflare the PUBLIC_CMS_URL build variable)
 import { fileURLToPath } from 'node:url'
 import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -13,7 +13,7 @@ import { join } from 'node:path'
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const CONTENT = join(ROOT, 'src/content')
 const PHOTOS = join(ROOT, 'public/images/cms')
-const CMS_URL = (process.env.CMS_URL || 'https://midnight-crew-cms.pop-sites.workers.dev').replace(/\/$/, '')
+const CMS_URL = (process.env.CMS_URL || process.env.PUBLIC_CMS_URL || 'https://midnight-crew-cms.pop-sites.workers.dev').replace(/\/$/, '')
 const TIME_ZONE = 'Europe/Sarajevo'
 
 const get = async (path) => {

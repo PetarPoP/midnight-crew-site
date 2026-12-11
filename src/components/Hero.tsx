@@ -166,7 +166,7 @@ export function Hero() {
               <div>
                 <div
                   className="font-mono text-[40px] leading-none tabular-nums md:text-[50px]"
-                  aria-label="Odbrojavanje do sljedećeg okupljanja"
+                  aria-hidden="true"
                 >
                   <Digits value={`${cd.d}:${cd.h}:${cd.m}:${cd.s}`} />
                 </div>

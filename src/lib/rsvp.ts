@@ -37,10 +37,10 @@ export const setRsvp = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     const e = eventById(data.id)
     if (!e || !rsvpOpen(e)) throw new Error('Za ovaj događaj se više ne može javiti dolazak.')
-    const { getDb, sha256 } = await import('./server/db')
+    const { getDb, ipHash } = await import('./server/db')
     const { db } = await getDb()
     if (data.going) {
-      const ip = await sha256(getRequestHeader('cf-connecting-ip') ?? 'unknown')
+      const ip = await ipHash(getRequestHeader('cf-connecting-ip') ?? 'unknown')
       const used = await db.prepare('SELECT COUNT(*) AS n FROM rsvps WHERE event_id = ? AND ip_hash = ?').bind(e.id, ip).first<{ n: number }>()
       if ((used?.n ?? 0) >= MAX_PER_IP) throw new Error('Previše prijava s ove mreže.')
       await db.prepare('INSERT OR IGNORE INTO rsvps (event_id, client_id, ip_hash) VALUES (?, ?, ?)').bind(e.id, data.cid, ip).run()

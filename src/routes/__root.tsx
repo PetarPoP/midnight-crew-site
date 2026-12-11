@@ -13,10 +13,8 @@ import { RevealObserver } from '~/components/RevealObserver'
 import { CartToast } from '~/components/CartToast'
 import { GarageDoorProvider } from '~/components/GarageDoor'
 import { QuickViews } from '~/components/overlay/QuickViews'
-import { eventById, productById } from '~/lib/data'
-import { ogMeta } from '~/lib/og'
-
-const DESCRIPTION = 'Midnight Crew iz Livna: car meetovi, noćni cruiseovi i ekipa. Bez članarine, bez drame.'
+import { eventById, productById, splitPlace } from '~/lib/data'
+import { SITE_DESCRIPTION, SITE_NAME, ogMeta } from '~/lib/seo'
 
 type OverlaySearch = { p?: string; e?: string }
 
@@ -31,16 +29,22 @@ export const Route = createRootRoute({
       ...shareMeta(match.search),
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'Midnight Crew · Livno' },
-      {
-        name: 'description',
-        content: DESCRIPTION,
-      },
+      { title: 'Midnight Crew Livno · car meetovi i noćni cruise' },
+      { name: 'description', content: SITE_DESCRIPTION },
       { name: 'theme-color', content: '#14101c' },
+      { name: 'application-name', content: SITE_NAME },
+      { name: 'apple-mobile-web-app-title', content: SITE_NAME },
+      { name: 'robots', content: 'index, follow, max-image-preview:large' },
+      // Search Console and Bing Webmaster Tools ownership checks (build variables, see .env.example).
+      ...(import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION ? [{ name: 'google-site-verification', content: import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION }] : []),
+      ...(import.meta.env.PUBLIC_BING_SITE_VERIFICATION ? [{ name: 'msvalidate.01', content: import.meta.env.PUBLIC_BING_SITE_VERIFICATION }] : []),
     ],
     links: [
       { rel: 'stylesheet', href: appCss },
       { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+      { rel: 'icon', href: '/icons/icon-192.png', type: 'image/png', sizes: '192x192' },
+      { rel: 'apple-touch-icon', href: '/icons/apple-touch-icon.png' },
+      { rel: 'manifest', href: '/manifest.webmanifest' },
     ],
     // Flag JS before first paint so scroll-reveal elements start hidden
     // (without JS the page simply shows everything).
@@ -60,7 +64,7 @@ function shareMeta(search: OverlaySearch) {
   if (ev) {
     return ogMeta({
       title: `${ev.title} · ${ev.weekday} ${ev.date} ${ev.time}`,
-      description: `${ev.place.replace(/\s*->\s*/g, ' → ')}. ${ev.description}`.trim(),
+      description: `${splitPlace(ev.place).join(' → ')}. ${ev.description}`.trim(),
       card: `event-${ev.id}`,
       path: `/?e=${ev.id}`,
     })
@@ -69,7 +73,7 @@ function shareMeta(search: OverlaySearch) {
   if (p) {
     return ogMeta({ title: `${p.name} · ${p.price} KM · Midnight Crew`, description: p.blurb, card: `product-${p.id}`, path: `/shop/${p.id}` })
   }
-  return ogMeta({ title: 'Midnight Crew · Livno', description: DESCRIPTION, card: 'site' })
+  return ogMeta({ title: 'Midnight Crew Livno · car meetovi i noćni cruise', description: SITE_DESCRIPTION, card: 'site' })
 }
 
 function RootComponent() {

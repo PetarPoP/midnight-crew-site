@@ -30,7 +30,16 @@ export async function getDb() {
   return { db, env }
 }
 
-export async function sha256(text: string) {
+/**
+ * Hash of the visitor's IP for rate limits, so the address itself is never stored.
+ * With the IP_SALT secret set, the hash can't be reversed by trying every address.
+ */
+export async function ipHash(ip: string) {
+  const { env } = await import('cloudflare:workers')
+  return sha256(`${env.IP_SALT ?? ''}${ip}`)
+}
+
+async function sha256(text: string) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }

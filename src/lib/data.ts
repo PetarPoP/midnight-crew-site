@@ -13,7 +13,10 @@ const byFile = <T,>(files: Json<T>) =>
 type Settings = { site_url: string; instagram_url: string; instagram_handle: string; rules: string; shipping_note: string }
 export const SETTINGS = (import.meta.glob<{ default: Settings }>('../content/settings.json', { eager: true })['../content/settings.json'])
   .default
-export const SITE_URL = SETTINGS.site_url.replace(/\/$/, '')
+/** The site's public address. The PUBLIC_SITE_URL build variable wins over the CMS setting, so a move to a new domain or account needs no CMS change. */
+export const SITE_URL = (import.meta.env.PUBLIC_SITE_URL || SETTINGS.site_url).replace(/\/$/, '')
+/** The Payload CMS Worker (PUBLIC_CMS_URL build variable). */
+export const CMS_URL = (import.meta.env.PUBLIC_CMS_URL || 'https://midnight-crew-cms.pop-sites.workers.dev').replace(/\/$/, '')
 export const INSTAGRAM_URL = SETTINGS.instagram_url
 
 /** Texts on the garage page (CMS: Postavke → Stranica Garaža). */
@@ -76,6 +79,9 @@ export const EVENTS: CrewEvent[] = byFile(import.meta.glob<{ default: EventFile 
   .sort((a, b) => a.iso.localeCompare(b.iso))
 
 export const eventById = (id: string) => EVENTS.find((e) => e.id === id)
+
+/** A route like "Livno → Buško jezero" (or "->") split into its stops. */
+export const splitPlace = (place: string) => place.split(/\s*(?:→|->)\s*/)
 
 /** Events that haven't finished yet (kept for 6 hours after they start). */
 export function upcomingEvents(now = Date.now()) {

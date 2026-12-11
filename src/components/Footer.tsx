@@ -124,7 +124,12 @@ export function Footer() {
       {/* Bottom bar */}
       <div className="border-t border-white/10">
         <div className="flex flex-col gap-3 px-5 py-5 text-sm font-semibold text-white/45 md:flex-row md:items-center md:justify-between md:px-(--gutter)">
-          <span>© {year} Midnight Crew · Livno, BiH</span>
+          <span>
+            © {year} Midnight Crew · Livno, BiH ·{' '}
+            <Link to="/privatnost" className="underline-offset-4 hover:text-white hover:underline">
+              Privatnost
+            </Link>
+          </span>
           <span className="font-sans text-xs">
             Fotografije:{' '}
             {CREDITS.map((c, i) => (

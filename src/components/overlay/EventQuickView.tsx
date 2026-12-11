@@ -1,5 +1,5 @@
 import { CalendarPlus, Check, MapPin, Plus } from 'lucide-react'
-import { KIND_COLOR, INSTAGRAM_URL, type CrewEvent } from '~/lib/data'
+import { KIND_COLOR, INSTAGRAM_URL, splitPlace, type CrewEvent } from '~/lib/data'
 import { useEffect, useState } from 'react'
 import { downloadIcs } from '~/lib/ics'
 import { loadRsvps, rsvpOpen, toggleRsvp, useRsvp } from '~/lib/rsvp'
@@ -12,7 +12,7 @@ import { Picture } from '../Picture'
 export function EventQuickView({ event: e, onClose }: { event: CrewEvent; onClose: () => void }) {
   const cd = useCountdown(e.iso)
   const past = cd.d === '00' && cd.h === '00' && cd.m === '00' && cd.s === '00'
-  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.place.split('→').pop()!.trim())}`
+  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(splitPlace(e.place).at(-1)!)}`
   const accent = KIND_COLOR[e.k]
   const { count, going } = useRsvp(e.id)
   const [err, setErr] = useState('')

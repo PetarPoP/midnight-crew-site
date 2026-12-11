@@ -7,20 +7,32 @@ import { Footer } from '~/components/Footer'
 import { ProductPhoto } from '~/components/ProductPhoto'
 import { PadPrompt } from '~/components/ui'
 import { CheckoutModal } from '~/components/shop/CheckoutModal'
-import { PRODUCTS, SHOP_FILTERS, plural, type Product, type ShopFilter } from '~/lib/data'
+import { PRODUCTS, SHOP_FILTERS, SITE_URL, plural, type Product, type ShopFilter } from '~/lib/data'
 import { useOverlay } from '~/lib/overlay'
 import { useCart } from '~/lib/cart'
 import { Picture } from '~/components/Picture'
-import { ogMeta } from '~/lib/og'
+import { breadcrumbLd, pageHead } from '~/lib/seo'
 
 export const Route = createFileRoute('/shop')({
-  head: () => ({
-    meta: [
-      { title: 'Shop · Midnight Crew' },
-      { name: 'description', content: 'Majice, hoodice i naljepnice Midnight Crew ekipe iz Livna.' },
-      ...ogMeta({ title: 'Shop · Midnight Crew', description: 'Majice, hoodice i naljepnice Midnight Crew ekipe iz Livna. Pouzećem po cijeloj BiH.', card: 'shop', path: '/shop' }),
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: 'Shop Midnight Crew · majice, hoodice i naljepnice',
+      description:
+        'Službeni merch Midnight Crew ekipe iz Livna: majice, hoodice i naljepnice. Naruči na stranici, plaćaš pouzećem, a dostava ide po cijeloj Bosni i Hercegovini.',
+      path: '/shop',
+      card: 'shop',
+      ld: [
+        breadcrumbLd([
+          { name: 'Naslovnica', path: '/' },
+          { name: 'Shop', path: '/shop' },
+        ]),
+        {
+          '@type': 'ItemList',
+          name: 'Shop Midnight Crew',
+          itemListElement: PRODUCTS.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE_URL}/shop/${p.id}`, name: p.name })),
+        },
+      ],
+    }),
   component: ShopPage,
 })
 
@@ -36,7 +48,7 @@ function ShopPage() {
         <div className="relative">
           {/* Dim strip of the hero photo behind the header */}
           <div className="absolute inset-0 overflow-hidden">
-            <Picture src="/images/hero-bg.jpg" sizes="100vw" alt="" className="size-full object-cover object-[50%_65%] opacity-35" />
+            <Picture src="/images/hero-bg.jpg" sizes="100vw" alt="" fetchPriority="high" className="size-full object-cover object-[50%_65%] opacity-35" />
             <div className="absolute inset-0 bg-gradient-to-b from-ink/30 to-ink" />
           </div>
           <Header />
@@ -106,7 +118,6 @@ function ProductCard({ product: p, onOpen }: { product: Product; onOpen: () => v
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`${p.name}, ${p.price} KM, otvori pojedinosti`}
       className="fh-hover group flex h-full w-full cursor-pointer flex-col bg-panel text-left"
     >
       <ProductPhoto product={p} />

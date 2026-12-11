@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { ArrowRight } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 import { flashPressed } from '~/lib/useGameKeys'
+import { splitPlace } from '~/lib/data'
 
 const PAD_COLOR = { a: 'bg-go', b: 'bg-stop', x: 'bg-cyan' } as const
 type Pad = keyof typeof PAD_COLOR
@@ -84,7 +85,8 @@ export function KeyHint({ children, onClick, label, className = '' }: { children
         flashPressed(e.currentTarget)
         onClick?.()
       }}
-      aria-label={label}
+      // The name starts with the key shown on the button ("Q, Prethodna kartica"), so voice control can use either.
+      aria-label={typeof children === 'string' ? `${children}, ${label}` : label}
       className={`flex h-7 w-[34px] shrink-0 cursor-pointer items-center justify-center rounded-md bg-white/20 text-sm font-bold not-italic transition hover:bg-white/35 data-[pressed]:scale-90 ${className}`}
     >
       {children}
@@ -122,7 +124,7 @@ export function SectionHead({ title, meta, id }: { title: string; meta: ReactNod
 
 /** A place name from the CMS; "A → B" (or "A -> B") is shown with an arrow icon. */
 export function Place({ name }: { name: string }) {
-  const parts = name.split(/\s*(?:→|->)\s*/)
+  const parts = splitPlace(name)
   if (parts.length < 2) return <>{name}</>
   return (
     <>

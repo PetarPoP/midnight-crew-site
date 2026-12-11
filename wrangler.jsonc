@@ -1,11 +1,15 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
+  // Worker name: the address becomes https://midnight-crew-site.<account subdomain>.workers.dev
   "name": "midnight-crew-site",
   "compatibility_date": "2026-10-13",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "@tanstack/react-start/server-entry",
+  // TanStack Start handler plus security headers (src/server.ts).
+  "main": "src/server.ts",
   "d1_databases": [
     {
+      // Shop orders, "Dolazim" RSVPs and garage requests. The id belongs to one Cloudflare account:
+      // after moving accounts, put the new database's id here (see docs/PREBACIVANJE.md).
       "binding": "DB",
       "database_name": "midnight-crew",
       "database_id": "37e3c5d2-8a54-44dd-8b05-2afcb2cc61ea",

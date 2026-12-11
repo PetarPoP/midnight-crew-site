@@ -27,5 +27,7 @@ declare module 'cloudflare:workers' {
     RESEND_API_KEY?: string
     MAIL_TO?: string
     MAIL_FROM?: string
+    /** Any long random text; mixed into the stored IP hashes (rate limits) so they can't be reversed. */
+    IP_SALT?: string
   }
 }

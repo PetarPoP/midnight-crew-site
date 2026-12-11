@@ -1,7 +1,8 @@
 // Link-preview cards (1200×630) for the site, the shop, every event and every
 // product, in the site's festival-menu style. WhatsApp, Instagram, Facebook,
 // Viber and Telegram show these when someone shares a link.
-// Output: public/og/*.jpg (the routes point og:image at them).
+// Output: public/og/*.jpg (the routes point og:image at them), plus the app
+// icons in public/icons/ (home screen, Apple touch icon, search results).
 import { fileURLToPath } from 'node:url'
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
@@ -140,4 +141,23 @@ for (const p of products) {
   )
 }
 
-console.log(`og-images: ${3 + events.length + products.length} cards${settings.site_url ? '' : ' (no site_url in settings)'}`)
+// App icons: the pink MC badge from favicon.svg, as PNGs (Google and phones don't use SVG icons everywhere).
+const ICONS = join(ROOT, 'public/icons')
+mkdirSync(ICONS, { recursive: true })
+const badge = (size, round) =>
+  h(
+    'div',
+    { width: size, height: size, alignItems: 'center', justifyContent: 'center', background: PINK, borderRadius: round ? size / 2 : 0, color: '#fff', fontFamily: 'BarlowExt, Barlow', fontWeight: 800, fontStyle: 'italic', fontSize: size * 0.46 },
+    'MC',
+  )
+for (const [name, size, round] of [
+  ['icon-192.png', 192, true],
+  ['icon-512.png', 512, true],
+  ['icon-maskable-512.png', 512, false],
+  ['apple-touch-icon.png', 180, false],
+]) {
+  const svg = await satori(badge(size, round), { width: size, height: size, fonts })
+  writeFileSync(join(ICONS, name), new Resvg(svg, { fitTo: { mode: 'width', value: size } }).render().asPng())
+}
+
+console.log(`og-images: ${3 + events.length + products.length} cards and 4 icons${settings.site_url ? '' : ' (no site_url in settings)'}`)

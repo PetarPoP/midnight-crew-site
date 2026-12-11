@@ -11,3 +11,14 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /og/*
   Cache-Control: public, max-age=3600
+
+# Security headers for every static file (pages rendered by the Worker get them from src/server.ts).
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# App icons are regenerated with every build.
+/icons/*
+  Cache-Control: public, max-age=86400

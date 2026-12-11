@@ -12,7 +12,12 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CalendarDoticsRouteImport } from './routes/calendar[.]ics'
 import { Route as GarazaRouteImport } from './routes/garaza'
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
+import { Route as PrivatnostRouteImport } from './routes/privatnost'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as ShopRouteImport } from './routes/shop'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as DotwellKnownSecurityDottxtRouteImport } from './routes/[.]well-known/security[.]txt'
 import { Route as AdminSplatRouteImport } from './routes/admin.$'
 import { Route as ShopProductIdRouteImport } from './routes/shop_.$productId'
 
@@ -31,11 +36,37 @@ const GarazaRoute = GarazaRouteImport.update({
   path: '/garaza',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivatnostRoute = PrivatnostRouteImport.update({
+  id: '/privatnost',
+  path: '/privatnost',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShopRoute = ShopRouteImport.update({
   id: '/shop',
   path: '/shop',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DotwellKnownSecurityDottxtRoute =
+  DotwellKnownSecurityDottxtRouteImport.update({
+    id: '/.well-known/security.txt',
+    path: '/.well-known/security.txt',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AdminSplatRoute = AdminSplatRouteImport.update({
   id: '/admin/$',
   path: '/admin/$',
@@ -51,7 +82,12 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/calendar.ics': typeof CalendarDoticsRoute
   '/garaza': typeof GarazaRoute
+  '/llms.txt': typeof LlmsDottxtRoute
+  '/privatnost': typeof PrivatnostRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/shop': typeof ShopRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/.well-known/security.txt': typeof DotwellKnownSecurityDottxtRoute
   '/admin/$': typeof AdminSplatRoute
   '/shop/$productId': typeof ShopProductIdRoute
 }
@@ -59,7 +95,12 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/calendar.ics': typeof CalendarDoticsRoute
   '/garaza': typeof GarazaRoute
+  '/llms.txt': typeof LlmsDottxtRoute
+  '/privatnost': typeof PrivatnostRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/shop': typeof ShopRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/.well-known/security.txt': typeof DotwellKnownSecurityDottxtRoute
   '/admin/$': typeof AdminSplatRoute
   '/shop/$productId': typeof ShopProductIdRoute
 }
@@ -68,7 +109,12 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/calendar.ics': typeof CalendarDoticsRoute
   '/garaza': typeof GarazaRoute
+  '/llms.txt': typeof LlmsDottxtRoute
+  '/privatnost': typeof PrivatnostRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/shop': typeof ShopRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/.well-known/security.txt': typeof DotwellKnownSecurityDottxtRoute
   '/admin/$': typeof AdminSplatRoute
   '/shop_/$productId': typeof ShopProductIdRoute
 }
@@ -78,7 +124,12 @@ export interface FileRouteTypes {
     | '/'
     | '/calendar.ics'
     | '/garaza'
+    | '/llms.txt'
+    | '/privatnost'
+    | '/robots.txt'
     | '/shop'
+    | '/sitemap.xml'
+    | '/.well-known/security.txt'
     | '/admin/$'
     | '/shop/$productId'
   fileRoutesByTo: FileRoutesByTo
@@ -86,7 +137,12 @@ export interface FileRouteTypes {
     | '/'
     | '/calendar.ics'
     | '/garaza'
+    | '/llms.txt'
+    | '/privatnost'
+    | '/robots.txt'
     | '/shop'
+    | '/sitemap.xml'
+    | '/.well-known/security.txt'
     | '/admin/$'
     | '/shop/$productId'
   id:
@@ -94,7 +150,12 @@ export interface FileRouteTypes {
     | '/'
     | '/calendar.ics'
     | '/garaza'
+    | '/llms.txt'
+    | '/privatnost'
+    | '/robots.txt'
     | '/shop'
+    | '/sitemap.xml'
+    | '/.well-known/security.txt'
     | '/admin/$'
     | '/shop_/$productId'
   fileRoutesById: FileRoutesById
@@ -103,7 +164,12 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CalendarDoticsRoute: typeof CalendarDoticsRoute
   GarazaRoute: typeof GarazaRoute
+  LlmsDottxtRoute: typeof LlmsDottxtRoute
+  PrivatnostRoute: typeof PrivatnostRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
   ShopRoute: typeof ShopRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  DotwellKnownSecurityDottxtRoute: typeof DotwellKnownSecurityDottxtRoute
   AdminSplatRoute: typeof AdminSplatRoute
   ShopProductIdRoute: typeof ShopProductIdRoute
 }
@@ -131,11 +197,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GarazaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/llms.txt': {
+      id: '/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/llms.txt'
+      preLoaderRoute: typeof LlmsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privatnost': {
+      id: '/privatnost'
+      path: '/privatnost'
+      fullPath: '/privatnost'
+      preLoaderRoute: typeof PrivatnostRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shop': {
       id: '/shop'
       path: '/shop'
       fullPath: '/shop'
       preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/security.txt': {
+      id: '/.well-known/security.txt'
+      path: '/.well-known/security.txt'
+      fullPath: '/.well-known/security.txt'
+      preLoaderRoute: typeof DotwellKnownSecurityDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/$': {
@@ -159,7 +260,12 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CalendarDoticsRoute: CalendarDoticsRoute,
   GarazaRoute: GarazaRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
+  PrivatnostRoute: PrivatnostRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
   ShopRoute: ShopRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  DotwellKnownSecurityDottxtRoute: DotwellKnownSecurityDottxtRoute,
   AdminSplatRoute: AdminSplatRoute,
   ShopProductIdRoute: ShopProductIdRoute,
 }

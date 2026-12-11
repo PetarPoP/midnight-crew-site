@@ -1,14 +1,14 @@
 import { Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { CalendarDays, Clock } from 'lucide-react'
-import { LIVNO, PLACES, type CrewEvent } from '~/lib/data'
+import { LIVNO, PLACES, splitPlace, type CrewEvent } from '~/lib/data'
 import { MAP_STYLE, loadMaplibre } from '~/lib/mapStyle'
 import { routeLonLat } from '~/lib/routes'
 import { Place } from './ui'
 
 /** Destination of an event ("Livno → Buško jezero" → Buško jezero), if it is a known place. */
 function destination(place: string) {
-  const last = place.split(/\s*(?:→|->)\s*/).pop()!.toLowerCase()
+  const last = splitPlace(place).at(-1)!.toLowerCase()
   return PLACES.find((p) => p.town.toLowerCase() === last) ?? PLACES.find((p) => place.toLowerCase().includes(p.town.toLowerCase()))
 }
 
@@ -114,9 +114,8 @@ export function Map3DCard({ event: e }: { event: CrewEvent }) {
         search={(s) => ({ ...s, e: e.id })}
         resetScroll={false}
         className="absolute inset-0 block"
-        aria-label={`${e.title}, ${e.date} ${e.time}`}
       >
-        <div className="absolute inset-x-0 top-0 px-5 pt-4 text-[15px] font-bold tracking-[.12em] text-lime uppercase">Novo · Otključano</div>
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 px-5 pt-4 text-[15px] font-bold tracking-[.12em] text-lime uppercase">Novo · Otključano</div>
         <div className="absolute inset-x-0 bottom-0 bg-[linear-gradient(0deg,rgba(14,11,20,.95)_40%,transparent)] px-5 pt-10 pb-6">
           <div className="text-[28px] leading-none font-extrabold uppercase italic">{e.title}</div>
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-base font-semibold text-soft">

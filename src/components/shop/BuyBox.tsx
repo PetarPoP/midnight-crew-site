@@ -33,6 +33,7 @@ export function BuyBox({ product: p, padKey = false }: { product: Product; padKe
                 type="button"
                 role="radio"
                 aria-checked={s === size}
+                aria-label={`Veličina ${s}`}
                 tabIndex={s === size ? 0 : -1}
                 onClick={() => setSize(s)}
                 onKeyDown={(e) => {

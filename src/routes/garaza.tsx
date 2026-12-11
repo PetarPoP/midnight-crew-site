@@ -7,16 +7,22 @@ import { Header } from '~/components/Header'
 import { JoinModal } from '~/components/JoinModal'
 import { Picture } from '~/components/Picture'
 import { GARAGE, GARAGE_PAGE as T, crewLevel, type Car } from '~/lib/data'
-import { ogMeta } from '~/lib/og'
+import { breadcrumbLd, pageHead } from '~/lib/seo'
 
 export const Route = createFileRoute('/garaza')({
-  head: () => ({
-    meta: [
-      { title: `${T.title} · Midnight Crew` },
-      { name: 'description', content: T.description },
-      ...ogMeta({ title: `${T.title} · Midnight Crew`, description: T.description, card: 'garaza', path: '/garaza' }),
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: `${T.title} · auti Midnight Crew ekipe iz Livna`,
+      description: `${T.description} Pogledaj ${GARAGE.length} auta ekipe s Instagram profilima vlasnika i prijavi svoj auto u garažu Midnight Crewa.`,
+      path: '/garaza',
+      card: 'garaza',
+      ld: [
+        breadcrumbLd([
+          { name: 'Naslovnica', path: '/' },
+          { name: T.title, path: '/garaza' },
+        ]),
+      ],
+    }),
   component: GaragePage,
 })
 
@@ -121,7 +127,6 @@ function GaragePage() {
 
 /** One car's "box": a garage bay whose door lifts to show the car. */
 function Box({ car, no, index, open, onOpen }: { car: Car; no: number; index: number; open: boolean; onOpen: () => void }) {
-  const label = car.instagram ? `${car.car}, @${car.instagram}` : car.car
   const style = { '--i': Math.min(index, 8), '--door': doorHeight(car.car, no) } as CSSProperties
 
   const inner = (
@@ -134,6 +139,7 @@ function Box({ car, no, index, open, onOpen }: { car: Car; no: number; index: nu
               alt=""
               sizes="(min-width:1280px) 25vw, (min-width:768px) 33vw, 50vw"
               loading={index < 6 ? 'eager' : 'lazy'}
+              fetchPriority={index < 2 ? 'high' : undefined}
               draggable={false}
               className="size-full object-cover"
               style={{
@@ -153,7 +159,7 @@ function Box({ car, no, index, open, onOpen }: { car: Car; no: number; index: nu
         <div aria-hidden="true" className="box-door absolute inset-x-0 top-0">
           <div className="absolute bottom-[6px] left-1/2 h-1 w-[26px] -translate-x-1/2 bg-lime shadow-[0_0_8px_var(--color-lime)]" />
         </div>
-        <div className="absolute top-2 left-2 bg-black/70 px-[5px] py-px font-mono text-[10px] tracking-[.08em] text-lime">
+        <div aria-hidden="true" className="absolute top-2 left-2 bg-black/70 px-[5px] py-px font-mono text-[10px] tracking-[.08em] text-lime">
           BOX {String(no).padStart(2, '0')}
         </div>
       </div>
@@ -173,7 +179,6 @@ function Box({ car, no, index, open, onOpen }: { car: Car; no: number; index: nu
       <div
         role="button"
         tabIndex={0}
-        aria-label={label}
         data-reveal=""
         data-open={open || undefined}
         style={style}
@@ -195,7 +200,6 @@ function Box({ car, no, index, open, onOpen }: { car: Car; no: number; index: nu
       href={igUrl(car.instagram)}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={label}
       data-reveal=""
       data-open={open || undefined}
       style={style}
